@@ -18,6 +18,7 @@ WPF-приложение на C# (.NET 10) для прошивки AVR-микр�
 - **Профили автоматизации**: сохранение задания в JSON-файл и загрузка обратно — цель, файлы, fuse/lock-значения, набор операций и параметры серийных номеров. Загрузка восстанавливает конфигурацию и сбрасывает прогресс партии к начальному номеру.
 - **Серийные номера**: 1–8 байт, little/big-endian, произвольный байтовый адрес во flash, начальный номер, шаг, количество устройств в партии. Номер подставляется в **копию** HEX; исходный файл не изменяется. Инкремент выполняется только после успешной прошивки и всех проверок.
 - **Журнал и настройки**: команды AVRDUDE, stdout/stderr, копирование/сохранение/очистка журнала; пути к `avrdude.exe` и `avrdude.conf`, таймаут, подробность. Состояние и прогресс партии сохраняются автоматически.
+- **Установщик**: self-contained установщик Inno Setup 6 для Windows x64 — со встроенным .NET, AVRDUDE 8.3, README/LICENSE, ярлыками в меню «Пуск», удалением и опциональным ярлыком на рабочем столе.
 
 ### Скриншоты
 
@@ -31,7 +32,7 @@ WPF-приложение на C# (.NET 10) для прошивки AVR-микр�
 
 ## Быстрый старт
 
-Требования: Windows 10/11 x64, .NET SDK 10 для сборки (или .NET Desktop Runtime 10 для опубликованной сборки). AVRDUDE 8.3 уже включён в репозиторий.
+Требования: Windows 10/11 x64, .NET SDK 10 для сборки (готовому установщику .NET Runtime не требуется — он self-contained). AVRDUDE 8.3 уже включён в репозиторий.
 
 ```powershell
 # Сборка и тесты
@@ -58,6 +59,25 @@ dotnet run --project .\src\AvrProgrammer.App\AvrProgrammer.App.csproj
 ```
 
 Результат — в каталоге `publish\<runtime>`. Рядом с exe должны копироваться `tools\avrdude`; csproj делает это автоматически.
+
+## Установщик
+
+Готовый установщик после сборки: `publish\installer\AVRLAB.Programmer-1.0.0-win-x64-setup.exe`.
+
+Установщик содержит self-contained сборку .NET 10, встроенный AVRDUDE 8.3, README и LICENSE. При обычном запуске приложение ставится для текущего пользователя в `%LocalAppData%\Programs\AVRLAB Programmer` без прав администратора; при желании создаётся ярлык на рабочем столе. Удаление — через «Приложения и возможности Windows» или `unins000.exe` в папке установки.
+
+Для установки для всех пользователей запустите установщик из командной строки с `/ALLUSERS` (нужны права администратора). Установщик пока не подписан сертификатом, поэтому Windows SmartScreen может показать предупреждение.
+
+Сборка установщика:
+
+```powershell
+# Требуется Inno Setup 6; ISCC ищется в PATH, стандартных каталогах или задаётся параметром
+.\scripts\installer.ps1
+# Если self-contained сборка уже лежит в artifacts\installer-stage\win-x64
+.\scripts\installer.ps1 -SkipPublish
+```
+
+Скрипт публикует self-contained сборку в `artifacts\installer-stage\win-x64`, затем вызывает `ISCC.exe` с файлом [`installer\AVRLAB.Programmer.iss`](installer/AVRLAB.Programmer.iss). Путь к компилятору можно передать через `-InnoSetupPath` или переменную окружения `INNO_SETUP_COMPILER`. Результат — `publish\installer\AVRLAB.Programmer-<версия>-win-x64-setup.exe`.
 
 ### Порядок работы
 
@@ -222,7 +242,8 @@ AvrProgrammer.sln
 ├─ tests/AvrProgrammer.Core.Tests  — 200 тестов xUnit
 ├─ tools/avrdude                   — официальный AVRDUDE 8.3 (exe, conf, COPYING, AUTHORS)
 ├─ third_party/avrdude-src         — исходные тексты AVRDUDE 8.3 (GPLv2)
-├─ scripts/                        — build.ps1, test.ps1, selftest.ps1, publish.ps1
+├─ installer/                      — Inno Setup script и изображения мастера установки
+├─ scripts/                        — build.ps1, test.ps1, selftest.ps1, publish.ps1, installer.ps1
 └─ docs/                           — скриншоты, пример профиля и отчёт self-test
 ```
 
@@ -279,6 +300,7 @@ AVRLAB.Programmer.exe --screenshot <папка> --themes dark --size 1180x740
 - Проект распространяется под **GPL-2.0-or-later**; текст лицензии — в [`LICENSE`](LICENSE).
 - AVRDUDE 8.3 — Copyright Brian S. Dean, Joerg Wunsch и участники проекта, лицензия **GPLv2-or-later**. Официальный бинарник и конфигурация: [`tools/avrdude`](tools/avrdude), исходные тексты: [`third_party/avrdude-src`](third_party/avrdude-src), лицензия и авторы: `tools/avrdude/COPYING`, `tools/avrdude/AUTHORS`.
 - Официальный сайт: <https://github.com/avrdudes/avrdude>.
+- Установщик распространяет бинарную сборку под **GPL-2.0-or-later**. При передаче установщика третьим лицам необходимо обеспечить им доступ к соответствующим исходным текстам (или письменное предложение о предоставлении исходников). Сейчас репозиторий на GitHub приватный; перед распространением установщика это нужно учесть.
 
 ## Товарные знаки
 
