@@ -516,6 +516,19 @@ public static class SelfTestService
                 viewModel.Logs.Log.LogText.Length == 0 &&
                 !viewModel.Logs.CopyCommand.CanExecute(null),
                 $"entries={viewModel.Logs.Log.TotalEntries}");
+
+            state.Status.Set(StatusKind.Info, "Проверка индикатора прогресса");
+            state.Status.SetProgress(42, isEstimated: true);
+            var progressText = state.Status.ProgressText;
+            var progressOk = state.Status.ProgressVisible &&
+                             Math.Abs(state.Status.ProgressValue - 42) < 0.01 &&
+                             state.Status.ProgressIsEstimated &&
+                             progressText.Contains("оценка", StringComparison.Ordinal);
+            state.Status.ClearProgress();
+            Check("Индикатор прогресса: 42%, признак оценки и сброс",
+                progressOk && !state.Status.ProgressVisible,
+                $"text={progressText}, visibleAfter={state.Status.ProgressVisible}");
+            state.Status.Clear();
         }
         catch (Exception ex)
         {

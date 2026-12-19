@@ -526,12 +526,14 @@ public sealed class ProgrammerState : ObservableObject
     {
         BusyMessage = message;
         IsBusy = true;
+        Status.ClearProgress();
     }
 
     public void EndBusy()
     {
         IsBusy = false;
         BusyMessage = string.Empty;
+        Status.ClearProgress();
     }
 
     public void UpdateBusyMessage(string message)

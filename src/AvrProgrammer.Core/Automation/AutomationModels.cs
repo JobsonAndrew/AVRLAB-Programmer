@@ -8,7 +8,9 @@ public enum AutomationProgressKind
 {
     StepStarted,
     Output,
-    StepCompleted
+    StepCompleted,
+    /// <summary>Прогресс текущей операции чтения/записи памяти (реальный или оценённый).</summary>
+    OperationProgress
 }
 
 public sealed record AutomationProgress(
@@ -21,7 +23,9 @@ public sealed record AutomationProgress(
     string? CommandLine = null,
     bool? Succeeded = null,
     TimeSpan? Duration = null,
-    bool? Cancelled = null);
+    bool? Cancelled = null,
+    int? ProgressPercent = null,
+    bool ProgressIsEstimated = false);
 
 public sealed class AutomationRequest
 {

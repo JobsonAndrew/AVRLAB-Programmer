@@ -74,6 +74,41 @@ public sealed class AutomationServiceTests
     }
 
     [Fact]
+    public async Task OperationProgress_IsForwardedWithStepInfo()
+    {
+        using var env = TestEnvironment.Create();
+        var runner = new FakeRunner
+        {
+            ProgressToReport =
+            [
+                new AvrdudeProgress(null, 25, IsEstimated: false),
+                new AvrdudeProgress(null, 100, IsEstimated: true)
+            ]
+        };
+        var service = new AutomationService(runner);
+        var progress = new CollectingProgress<AutomationProgress>();
+        var request = env.CreateRequest(
+            writeFlash: true, verifyFlash: false, writeEeprom: false, verifyEeprom: false,
+            writeFuses: false, verifyFuses: false, writeLock: false, verifyLock: false, serial: false);
+
+        var result = await service.RunAsync(request, progress);
+
+        Assert.True(result.Succeeded, result.Error);
+        var operation = progress.Values
+            .Where(p => p.Kind == AutomationProgressKind.OperationProgress)
+            .ToArray();
+        Assert.Equal(2, operation.Length);
+        Assert.All(operation, p =>
+        {
+            Assert.Equal(1, p.StepNumber);
+            Assert.Equal("flash-write", p.StepKey);
+            Assert.Equal("Запись flash", p.StepTitle);
+        });
+        Assert.Equal([25, 100], operation.Select(p => p.ProgressPercent!.Value));
+        Assert.Equal([false, true], operation.Select(p => p.ProgressIsEstimated));
+    }
+
+    [Fact]
     public async Task EmptyRequest_ReturnsValidationError_AndDoesNotStartAvrdude()
     {
         var runner = new FakeRunner();
@@ -605,9 +640,11 @@ public sealed class AutomationServiceTests
     {
         public List<AvrdudeInvocation> Invocations { get; } = [];
         public Func<AvrdudeInvocation, int, AvrdudeResult>? Handler { get; init; }
+        public IReadOnlyList<AvrdudeProgress> ProgressToReport { get; init; } = [];
 
         public Task<AvrdudeResult> RunAsync(
-            AvrdudeInvocation invocation, Action<string>? onOutput = null, CancellationToken cancellationToken = default)
+            AvrdudeInvocation invocation, Action<string>? onOutput = null, CancellationToken cancellationToken = default,
+            Action<AvrdudeProgress>? onProgress = null)
         {
             Invocations.Add(invocation);
             var index = Invocations.Count - 1;
@@ -617,6 +654,14 @@ public sealed class AutomationServiceTests
 
             var result = Handler?.Invoke(invocation, index) ?? Success(invocation);
             onOutput?.Invoke($"fake: {string.Join(' ', InvocationAssertions.MemorySpecs(invocation))}");
+            foreach (var item in ProgressToReport)
+            {
+                onProgress?.Invoke(item with
+                {
+                    Title = invocation.ProgressTitle ?? item.Title
+                });
+            }
+
             return Task.FromResult(result);
         }
 

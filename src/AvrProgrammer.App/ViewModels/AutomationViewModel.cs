@@ -23,6 +23,9 @@ public sealed class AutomationViewModel : PageViewModelBase
 
     private CancellationTokenSource? _cts;
     private bool _isRunActive;
+    private double _currentStepProgress;
+    private bool _currentStepProgressVisible;
+    private bool _currentStepProgressEstimated;
     private ulong _currentSerialValue;
     private int _completedInBatch;
     private bool _serialExhausted;
@@ -96,8 +99,13 @@ public sealed class AutomationViewModel : PageViewModelBase
         {
             if (Steps.Count == 0)
                 return 0;
+
             var completed = Steps.Count(s => s.IsTerminal);
-            return completed * 100.0 / Steps.Count;
+            var running = Steps.FirstOrDefault(s => s.State == AutomationStepState.Running);
+            var partial = running is not null && _currentStepProgressVisible
+                ? Math.Clamp(_currentStepProgress, 0, 100) / 100.0
+                : 0;
+            return Math.Clamp((completed + partial) * 100.0 / Steps.Count, 0, 100);
         }
     }
 
@@ -110,7 +118,13 @@ public sealed class AutomationViewModel : PageViewModelBase
 
             var running = Steps.FirstOrDefault(s => s.State == AutomationStepState.Running);
             if (running is not null)
-                return $"Шаг {running.Number} из {Steps.Count}";
+            {
+                if (!_currentStepProgressVisible)
+                    return $"Шаг {running.Number} из {Steps.Count}";
+
+                var estimated = _currentStepProgressEstimated ? " (оценка)" : string.Empty;
+                return $"Шаг {running.Number} из {Steps.Count} · {_currentStepProgress:0}%{estimated}";
+            }
 
             if (Steps.Any(s => s.State == AutomationStepState.Failed))
                 return "Остановлено на ошибке";
@@ -1015,6 +1029,10 @@ public sealed class AutomationViewModel : PageViewModelBase
                 }
 
                 step.MarkRunning(progress.StepTitle);
+                _currentStepProgress = 0;
+                _currentStepProgressVisible = false;
+                _currentStepProgressEstimated = false;
+                State.Status.Set(StatusKind.Info, progress.StepTitle + "…");
                 State.UpdateBusyMessage(
                     $"Автоматизация: шаг {progress.StepNumber} из {progress.TotalSteps} — {progress.StepTitle}");
                 _log.Append($"Шаг {progress.StepNumber} из {progress.TotalSteps}: {progress.StepTitle}", LogLevel.Info);
@@ -1025,6 +1043,13 @@ public sealed class AutomationViewModel : PageViewModelBase
             }
             case AutomationProgressKind.Output:
                 _log.AppendOutput(progress.Message ?? string.Empty);
+                break;
+            case AutomationProgressKind.OperationProgress:
+                _currentStepProgress = Math.Clamp(progress.ProgressPercent ?? 0, 0, 100);
+                _currentStepProgressVisible = true;
+                _currentStepProgressEstimated = progress.ProgressIsEstimated;
+                State.Status.SetProgress(_currentStepProgress, _currentStepProgressEstimated);
+                RaiseProgressProperties();
                 break;
             case AutomationProgressKind.StepCompleted:
             {
@@ -1038,6 +1063,10 @@ public sealed class AutomationViewModel : PageViewModelBase
                 var succeeded = progress.Succeeded == true;
                 var cancelled = progress.Cancelled == true;
                 step.MarkCompleted(succeeded, cancelled, progress.Duration ?? TimeSpan.Zero, progress.Message);
+                _currentStepProgress = 0;
+                _currentStepProgressVisible = false;
+                _currentStepProgressEstimated = false;
+                State.Status.ClearProgress();
 
                 if (cancelled)
                 {

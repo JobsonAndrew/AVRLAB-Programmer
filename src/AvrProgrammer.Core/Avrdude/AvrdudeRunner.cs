@@ -9,7 +9,8 @@ public interface IAvrdudeRunner
     Task<AvrdudeResult> RunAsync(
         AvrdudeInvocation invocation,
         Action<string>? onOutput = null,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        Action<AvrdudeProgress>? onProgress = null);
 }
 
 /// <summary>Запускает avrdude.exe как дочерний процесс, собирает stdout/stderr и контролирует таймаут.</summary>
@@ -18,7 +19,8 @@ public sealed class AvrdudeRunner : IAvrdudeRunner
     public async Task<AvrdudeResult> RunAsync(
         AvrdudeInvocation invocation,
         Action<string>? onOutput = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Action<AvrdudeProgress>? onProgress = null)
     {
         ArgumentNullException.ThrowIfNull(invocation);
 
@@ -41,6 +43,18 @@ public sealed class AvrdudeRunner : IAvrdudeRunner
             catch
             {
                 // Ошибка в обработчике журнала не должна ломать прошивку.
+            }
+        }
+
+        void ReportProgress(AvrdudeProgress progress)
+        {
+            try
+            {
+                onProgress?.Invoke(progress);
+            }
+            catch
+            {
+                // Ошибка в обработчике прогресса не должна ломать прошивку.
             }
         }
 
@@ -87,7 +101,6 @@ public sealed class AvrdudeRunner : IAvrdudeRunner
 
         using var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         process.OutputDataReceived += (_, e) => Emit(e.Data);
-        process.ErrorDataReceived += (_, e) => Emit(e.Data);
 
         try
         {
@@ -100,7 +113,31 @@ public sealed class AvrdudeRunner : IAvrdudeRunner
         }
 
         process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
+
+        var realProgressSeen = 0;
+        var progressParser = onProgress is null
+            ? null
+            : new AvrdudeProgressParser(
+                progress =>
+                {
+                    Volatile.Write(ref realProgressSeen, 1);
+                    ReportProgress(progress);
+                },
+                invocation.ProgressTitle);
+
+        // stderr читаем вручную: AVRDUDE печатает прогресс хешами без переводов строки,
+        // поэтому построчный BeginErrorReadLine не позволяет видеть промежуточные проценты.
+        var errorTask = ReadErrorStreamAsync(process.StandardError, Emit, progressParser);
+
+        using var simulationCts = new CancellationTokenSource();
+        var simulationTask = onProgress is not null && invocation.EstimatedProgressDuration is { } estimate
+            ? SimulateProgressAsync(
+                estimate,
+                invocation,
+                ReportProgress,
+                () => Volatile.Read(ref realProgressSeen) != 0,
+                simulationCts.Token)
+            : null;
 
         var timedOut = false;
         var cancelled = false;
@@ -145,8 +182,24 @@ public sealed class AvrdudeRunner : IAvrdudeRunner
                 // Игнорируем: ниже всё равно вернём неуспешный результат.
             }
         }
+        finally
+        {
+            simulationCts.Cancel();
+        }
 
-        // Даём асинхронным обработчикам stdout/stderr дочитать оставшиеся строки.
+        if (simulationTask is not null)
+        {
+            try
+            {
+                await simulationTask.ConfigureAwait(false);
+            }
+            catch
+            {
+                // Таймерная имитация не должна влиять на результат прошивки.
+            }
+        }
+
+        // Даём stdout/stderr дочитать оставшиеся данные и завершаем обработчики.
         try
         {
             process.WaitForExit();
@@ -154,6 +207,15 @@ public sealed class AvrdudeRunner : IAvrdudeRunner
         catch
         {
             // Игнорируем.
+        }
+
+        try
+        {
+            await errorTask.ConfigureAwait(false);
+        }
+        catch
+        {
+            // Поток уже закрыт или процесс завершён.
         }
 
         stopwatch.Stop();
@@ -178,6 +240,13 @@ public sealed class AvrdudeRunner : IAvrdudeRunner
         else if (exitCode != 0)
             error = $"AVRDUDE завершился с кодом {exitCode}.";
 
+        if (succeeded && onProgress is not null && invocation.EstimatedProgressDuration is not null &&
+            Volatile.Read(ref realProgressSeen) == 0)
+        {
+            ReportProgress(new AvrdudeProgress(
+                invocation.ProgressTitle ?? "Операция", 100, IsEstimated: true));
+        }
+
         string output;
         lock (outputLock)
             output = outputBuilder.ToString();
@@ -193,5 +262,70 @@ public sealed class AvrdudeRunner : IAvrdudeRunner
             CommandLine = invocation.CommandLine,
             Error = error
         };
+    }
+
+    private static async Task ReadErrorStreamAsync(
+        StreamReader reader, Action<string?> emitLine, AvrdudeProgressParser? progressParser)
+    {
+        var buffer = new char[1024];
+        var line = new StringBuilder();
+
+        while (true)
+        {
+            var read = await reader.ReadAsync(buffer.AsMemory(0, buffer.Length)).ConfigureAwait(false);
+            if (read <= 0)
+                break;
+
+            var chunk = new string(buffer, 0, read);
+            progressParser?.Feed(chunk);
+
+            foreach (var ch in chunk)
+            {
+                if (ch is '\r' or '\n')
+                {
+                    if (line.Length > 0)
+                    {
+                        emitLine(line.ToString());
+                        line.Clear();
+                    }
+                }
+                else
+                {
+                    line.Append(ch);
+                }
+            }
+        }
+
+        if (line.Length > 0)
+            emitLine(line.ToString());
+    }
+
+    private static async Task SimulateProgressAsync(
+        TimeSpan estimatedDuration,
+        AvrdudeInvocation invocation,
+        Action<AvrdudeProgress> report,
+        Func<bool> hasRealProgress,
+        CancellationToken cancellationToken)
+    {
+        var watch = Stopwatch.StartNew();
+        var title = invocation.ProgressTitle ?? "Операция";
+        var duration = Math.Max(0.2, estimatedDuration.TotalSeconds);
+
+        try
+        {
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                await Task.Delay(150, cancellationToken).ConfigureAwait(false);
+                if (hasRealProgress())
+                    break;
+
+                var fraction = Math.Min(0.95, watch.Elapsed.TotalSeconds / duration);
+                report(new AvrdudeProgress(title, (int)Math.Floor(fraction * 100), IsEstimated: true));
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Операция завершилась раньше расчётного времени.
+        }
     }
 }

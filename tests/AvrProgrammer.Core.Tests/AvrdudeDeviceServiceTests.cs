@@ -103,7 +103,8 @@ public sealed class AvrdudeDeviceServiceTests
         public List<string> WrittenFiles { get; } = [];
 
         public Task<AvrdudeResult> RunAsync(
-            AvrdudeInvocation invocation, Action<string>? onOutput = null, CancellationToken cancellationToken = default)
+            AvrdudeInvocation invocation, Action<string>? onOutput = null, CancellationToken cancellationToken = default,
+            Action<AvrdudeProgress>? onProgress = null)
         {
             Invocations.Add(invocation);
 

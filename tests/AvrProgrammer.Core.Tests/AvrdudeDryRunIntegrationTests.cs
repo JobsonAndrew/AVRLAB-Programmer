@@ -217,6 +217,47 @@ public sealed class AvrdudeDryRunIntegrationTests
     }
 
     [Fact]
+    public async Task Runner_ReportsIncrementalProgressForFlashWrite()
+    {
+        var (exe, conf) = FindBundledAvrdude();
+        if (exe is null || conf is null)
+            return;
+
+        using var temp = new TempDirectory();
+        var path = Path.Combine(temp.Path, "firmware.hex");
+        IntelHexFile.FromBytes(0, new byte[4096]).Save(path);
+
+        var target = new AvrdudeTarget
+        {
+            ExecutablePath = exe,
+            ConfigPath = conf,
+            PartId = "m328p",
+            Programmer = "dryrun",
+            FlashSizeBytes = 32 * 1024,
+            Timeout = TimeSpan.FromSeconds(30)
+        };
+        var invocation = target.CreateInvocation(
+            [AvrdudeOperation.Write("flash", path, "i")],
+            disableAutoVerify: true,
+            progressTitle: "Запись flash");
+
+        var events = new List<AvrdudeProgress>();
+        var gate = new object();
+        var result = await new AvrdudeRunner().RunAsync(
+            invocation,
+            onProgress: progress =>
+            {
+                lock (gate)
+                    events.Add(progress);
+            });
+
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Contains(events, p => !p.IsEstimated && p.Percent is > 0 and < 100);
+        Assert.Contains(events, p => p.Percent == 100);
+        Assert.All(events.Where(p => !p.IsEstimated), p => Assert.Equal("Запись flash", p.Title));
+    }
+
+    [Fact]
     public async Task WrongFuseValue_FailsVerificationInRealAvrdude()
     {
         var (exe, conf) = FindBundledAvrdude();

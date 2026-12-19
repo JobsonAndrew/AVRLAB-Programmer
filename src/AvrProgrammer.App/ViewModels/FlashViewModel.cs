@@ -1,5 +1,7 @@
 using System.IO;
 using System.Text;
+using System.Windows;
+using System.Windows.Threading;
 using AvrProgrammer.App.Services;
 using AvrProgrammer.Core.Automation;
 using AvrProgrammer.Core.Avrdude;
@@ -254,9 +256,12 @@ public sealed class FlashViewModel : PageViewModelBase
         State.Status.Set(StatusKind.Info, busyMessage);
         _log.Append(busyMessage, LogLevel.Info);
 
+        var dispatcher = Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
+        var progress = new DispatcherProgress<AutomationProgress>(dispatcher, HandleAutomationProgress);
+
         try
         {
-            var result = await _automationService.RunAsync(request);
+            var result = await _automationService.RunAsync(request, progress);
             WriteStepsToLog(result.Steps);
 
             if (result.Succeeded)
@@ -281,6 +286,19 @@ public sealed class FlashViewModel : PageViewModelBase
         finally
         {
             State.EndBusy();
+        }
+    }
+
+    private void HandleAutomationProgress(AutomationProgress progress)
+    {
+        switch (progress.Kind)
+        {
+            case AutomationProgressKind.StepStarted:
+                State.Status.Set(StatusKind.Info, progress.StepTitle + "…");
+                break;
+            case AutomationProgressKind.OperationProgress when progress.ProgressPercent is { } percent:
+                State.Status.SetProgress(percent, progress.ProgressIsEstimated);
+                break;
         }
     }
 
@@ -330,9 +348,21 @@ public sealed class FlashViewModel : PageViewModelBase
 
         try
         {
-            var invocation = target.CreateInvocation([AvrdudeOperation.Read(memory, path, "i")]);
+            var memoryName = string.Equals(memory, "eeprom", StringComparison.OrdinalIgnoreCase) ? "EEPROM" : "flash";
+            var invocation = target.CreateInvocation(
+                [AvrdudeOperation.Read(memory, path, "i")],
+                progressTitle: "Чтение " + memoryName);
             _log.AppendCommand(invocation.CommandLine);
-            var result = await _runner.RunAsync(invocation, line => _log.AppendOutput(line));
+
+            var dispatcher = Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
+            var progress = new DispatcherProgress<AvrdudeProgress>(
+                dispatcher,
+                value => State.Status.SetProgress(value.Percent, value.IsEstimated));
+
+            var result = await _runner.RunAsync(
+                invocation,
+                line => _log.AppendOutput(line),
+                onProgress: progress.Report);
 
             if (result.Succeeded && File.Exists(path))
             {

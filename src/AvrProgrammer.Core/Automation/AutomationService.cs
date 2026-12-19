@@ -61,7 +61,12 @@ public sealed class AutomationService
                     line => progress?.Report(new AutomationProgress(
                         stepNumber, plan.Steps.Count, step.Key, step.Title,
                         AutomationProgressKind.Output, Message: line)),
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken,
+                    avrProgress => progress?.Report(new AutomationProgress(
+                        stepNumber, plan.Steps.Count, step.Key, step.Title,
+                        AutomationProgressKind.OperationProgress,
+                        ProgressPercent: avrProgress.Percent,
+                        ProgressIsEstimated: avrProgress.IsEstimated))).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -460,7 +465,8 @@ public sealed class AutomationService
     {
         try
         {
-            var invocation = target.CreateInvocation(operations, disableAutoVerify: disableAutoVerify);
+            var invocation = target.CreateInvocation(
+                operations, disableAutoVerify: disableAutoVerify, progressTitle: title);
             return new PlannedStep(key, title, invocation);
         }
         catch (InvalidOperationException ex)

@@ -38,6 +38,12 @@ public sealed class AvrdudeInvocation
     public required IReadOnlyList<string> Arguments { get; init; }
     public required string CommandLine { get; init; }
     public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>Заголовок операции для UI, например «Запись flash».</summary>
+    public string? ProgressTitle { get; init; }
+
+    /// <summary>Оценка длительности для таймерной имитации прогресса, если AVRDUDE не присылает свою.</summary>
+    public TimeSpan? EstimatedProgressDuration { get; init; }
 }
 
 public sealed class AvrdudeTarget
@@ -86,7 +92,8 @@ public sealed class AvrdudeTarget
         bool erase = false,
         bool disableAutoVerify = false,
         bool disableAutoErase = false,
-        int? verbosityOverride = null)
+        int? verbosityOverride = null,
+        string? progressTitle = null)
     {
         ArgumentNullException.ThrowIfNull(operations);
 
@@ -154,7 +161,9 @@ public sealed class AvrdudeTarget
             Arguments = args,
             CommandLine = CommandLineFormatter.Format(exe, args),
             Timeout = AvrdudeTimeoutPolicy.Calculate(
-                baseTimeout, BitClockMicroseconds, FlashSizeBytes, EepromSizeBytes, operations)
+                baseTimeout, BitClockMicroseconds, FlashSizeBytes, EepromSizeBytes, operations),
+            ProgressTitle = string.IsNullOrWhiteSpace(progressTitle) ? null : progressTitle.Trim(),
+            EstimatedProgressDuration = AvrdudeProgressEstimator.Estimate(this, operations)
         };
     }
 
