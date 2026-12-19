@@ -23,6 +23,8 @@ public static class BuiltInMcuProfiles
         CreateAtmega32(),
         CreateAttiny85(),
         CreateAttiny84(),
+        CreateAttiny2313A(),
+        CreateAttiny4313(),
         CreateAttiny13A()
     ];
 
@@ -245,6 +247,21 @@ public static class BuiltInMcuProfiles
             B(2, "BODLEVEL2", "Уровень срабатывания BOD (BODLEVEL2:0)."),
             B(1, "BODLEVEL1", "Уровень срабатывания BOD (BODLEVEL2:0)."),
             B(0, "BODLEVEL0", "Уровень срабатывания BOD (BODLEVEL2:0).")
+        ]);
+
+    private static FuseByteProfile Attiny2313HighFuse(byte value) => Fuse(
+        AvrMemory.High, "High fuse",
+        "DebugWIRE, сохранение EEPROM, SPIEN, сторожевой таймер, уровень BOD и сброс.",
+        value,
+        [
+            B(7, "DWEN", "Включение debugWIRE. 0 — включён."),
+            B(6, "EESAVE", "Сохранять EEPROM при стирании чипа. 0 — EEPROM сохраняется."),
+            B(5, "SPIEN", "Последовательное программирование по SPI. 0 — разрешено; при прошивке по ISP бит должен оставаться 0."),
+            B(4, "WDTON", "Сторожевой таймер всегда включён. 0 — включён."),
+            B(3, "BODLEVEL2", "Уровень срабатывания BOD (BODLEVEL2:0)."),
+            B(2, "BODLEVEL1", "Уровень срабатывания BOD (BODLEVEL2:0)."),
+            B(1, "BODLEVEL0", "Уровень срабатывания BOD (BODLEVEL2:0)."),
+            B(0, "RSTDISBL", "Отключение внешнего вывода RESET. 0 — RESET становится обычным портом.")
         ]);
 
     private static FuseByteProfile SelfProgrammingEfuse() => Fuse(
@@ -535,6 +552,58 @@ public static class BuiltInMcuProfiles
         [
             StandardLowFuse(0x62),
             TinyHighFuse(0xDF),
+            SelfProgrammingEfuse()
+        ],
+        Lock = LockBasic(),
+        FusePresets =
+        [
+            Preset("Внутренний генератор 8 МГц", "CKSEL=0010, SUT=10, делитель на 8 отключён. Значение lfuse 0xE2.",
+                ("lfuse", 0xE2), ("hfuse", 0xDF), ("efuse", 0xFF)),
+            Preset("AVRDUDE по умолчанию (1 МГц)", "Внутренний RC 8 МГц с делителем на 8.",
+                ("lfuse", 0x62), ("hfuse", 0xDF), ("efuse", 0xFF))
+        ]
+    };
+
+    private static McuProfile CreateAttiny2313A() => new()
+    {
+        Id = "t2313a",
+        DisplayName = "ATtiny2313A",
+        Family = "ATtiny",
+        FlashSize = 2 * 1024,
+        EepromSize = 128,
+        Signature = "1E910A",
+        Description = "20-выводной AVR с 2 КБ flash, 128 Б EEPROM и 128 Б SRAM. UART, таймеры, " +
+                      "аналоговый компаратор; обновлённая версия ATtiny2313.",
+        Fuses =
+        [
+            StandardLowFuse(0x62),
+            Attiny2313HighFuse(0xDF),
+            SelfProgrammingEfuse()
+        ],
+        Lock = LockBasic(),
+        FusePresets =
+        [
+            Preset("Внутренний генератор 8 МГц", "CKSEL=0010, SUT=10, делитель на 8 отключён. Значение lfuse 0xE2.",
+                ("lfuse", 0xE2), ("hfuse", 0xDF), ("efuse", 0xFF)),
+            Preset("AVRDUDE по умолчанию (1 МГц)", "Внутренний RC 8 МГц с делителем на 8.",
+                ("lfuse", 0x62), ("hfuse", 0xDF), ("efuse", 0xFF))
+        ]
+    };
+
+    private static McuProfile CreateAttiny4313() => new()
+    {
+        Id = "t4313",
+        DisplayName = "ATtiny4313",
+        Family = "ATtiny",
+        FlashSize = 4 * 1024,
+        EepromSize = 256,
+        Signature = "1E920D",
+        Description = "20-выводной AVR с 4 КБ flash, 256 Б EEPROM и 256 Б SRAM. Расширенная версия " +
+                      "ATtiny2313A с тем же набором периферии.",
+        Fuses =
+        [
+            StandardLowFuse(0x62),
+            Attiny2313HighFuse(0xDF),
             SelfProgrammingEfuse()
         ],
         Lock = LockBasic(),

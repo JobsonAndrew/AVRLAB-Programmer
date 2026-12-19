@@ -202,6 +202,38 @@ public static class SelfTestService
                 $"signature={state.SelectedMcu.Signature}, flash={state.SelectedMcu.FlashSize}, eeprom={state.SelectedMcu.EepromSize}, " +
                 $"lfuse={state.LowTargetHex}, hfuse={state.HighTargetHex}, efuse={state.ExtTargetHex}");
 
+            state.SelectedMcu = McuDatabase.Default.GetRequired("t2313a");
+            await WaitForBindingsAsync();
+            Check("Смена МК на ATtiny2313A: 3 fuse-байта, 0x62/0xDF/0xFF, 2 КБ flash",
+                viewModel.Fuses.FuseCards.Count == 3 &&
+                state.SelectedMcu.Id == "t2313a" &&
+                state.SelectedMcu.Signature == "1E910A" &&
+                state.SelectedMcu.FlashSize == 2 * 1024 &&
+                state.SelectedMcu.EepromSize == 128 &&
+                state.LowTargetHex == "0x62" && state.HighTargetHex == "0xDF" && state.ExtTargetHex == "0xFF" &&
+                state.LockTargetHex == "0xFF" &&
+                viewModel.Fuses.LockCard is not null &&
+                viewModel.Fuses.LockPresets.Count == 3 &&
+                viewModel.Fuses.BootLockPresets.Count == 0,
+                $"signature={state.SelectedMcu.Signature}, flash={state.SelectedMcu.FlashSize}, eeprom={state.SelectedMcu.EepromSize}, " +
+                $"lfuse={state.LowTargetHex}, hfuse={state.HighTargetHex}, efuse={state.ExtTargetHex}");
+
+            state.SelectedMcu = McuDatabase.Default.GetRequired("t4313");
+            await WaitForBindingsAsync();
+            Check("Смена МК на ATtiny4313: 3 fuse-байта, 0x62/0xDF/0xFF, 4 КБ flash",
+                viewModel.Fuses.FuseCards.Count == 3 &&
+                state.SelectedMcu.Id == "t4313" &&
+                state.SelectedMcu.Signature == "1E920D" &&
+                state.SelectedMcu.FlashSize == 4 * 1024 &&
+                state.SelectedMcu.EepromSize == 256 &&
+                state.LowTargetHex == "0x62" && state.HighTargetHex == "0xDF" && state.ExtTargetHex == "0xFF" &&
+                state.LockTargetHex == "0xFF" &&
+                viewModel.Fuses.LockCard is not null &&
+                viewModel.Fuses.LockPresets.Count == 3 &&
+                viewModel.Fuses.BootLockPresets.Count == 0,
+                $"signature={state.SelectedMcu.Signature}, flash={state.SelectedMcu.FlashSize}, eeprom={state.SelectedMcu.EepromSize}, " +
+                $"lfuse={state.LowTargetHex}, hfuse={state.HighTargetHex}, efuse={state.ExtTargetHex}");
+
             state.SelectedMcu = McuDatabase.Default.GetRequired("m328p");
             await WaitForBindingsAsync();
             Check("Возврат к ATmega328P: 3 fuse-байта, значения по умолчанию",

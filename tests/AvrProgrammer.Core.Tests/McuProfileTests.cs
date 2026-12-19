@@ -15,9 +15,9 @@ public sealed class McuProfileTests
     {
         var db = McuDatabase.Default;
 
-        Assert.Equal(11, db.Profiles.Count);
+        Assert.Equal(13, db.Profiles.Count);
         Assert.Equal(
-            ["m328p", "m328pb", "m2560", "m1284p", "m32u4", "m8", "m16", "m32", "t85", "t84", "t13a"],
+            ["m328p", "m328pb", "m2560", "m1284p", "m32u4", "m8", "m16", "m32", "t85", "t84", "t2313a", "t4313", "t13a"],
             db.Profiles.Select(p => p.Id));
         Assert.NotNull(db.Find("M328P"));
         Assert.Null(db.Find("unknown"));
@@ -131,6 +131,45 @@ public sealed class McuProfileTests
         Assert.Equal("Защита снята", lockProfile.DescribeState(0xFF));
         Assert.Equal("Полная защита", lockProfile.DescribeState(0xFC));
         Assert.Equal(LockProtectionLevel.ReadProtected, lockProfile.GetLevel(0xFC));
+    }
+
+    [Theory]
+    [InlineData("t2313a", 2 * 1024, 128, "1E910A")]
+    [InlineData("t4313", 4 * 1024, 256, "1E920D")]
+    public void Attiny2313Family_HasExpectedMetadataAndFuses(
+        string id, int flashSize, int eepromSize, string signature)
+    {
+        var profile = McuDatabase.Default.GetRequired(id);
+        var low = profile.Fuses.Single(f => f.Key == "lfuse");
+        var high = profile.Fuses.Single(f => f.Key == "hfuse");
+        var extended = profile.Fuses.Single(f => f.Key == "efuse");
+
+        Assert.Equal(id, profile.Id);
+        Assert.Equal(flashSize, profile.FlashSize);
+        Assert.Equal(eepromSize, profile.EepromSize);
+        Assert.Equal(signature, profile.Signature);
+        Assert.Equal(["lfuse", "hfuse", "efuse"], profile.Fuses.Select(f => f.Key));
+
+        Assert.Equal(0x62, low.DefaultValue);
+        Assert.Equal(0xDF, high.DefaultValue);
+        Assert.Equal(0xFF, extended.DefaultValue);
+        Assert.Equal("DWEN", high.GetBit(7)?.Name);
+        Assert.Equal("EESAVE", high.GetBit(6)?.Name);
+        Assert.Equal("SPIEN", high.GetBit(5)?.Name);
+        Assert.Equal("WDTON", high.GetBit(4)?.Name);
+        Assert.Equal("BODLEVEL2", high.GetBit(3)?.Name);
+        Assert.Equal("BODLEVEL1", high.GetBit(2)?.Name);
+        Assert.Equal("BODLEVEL0", high.GetBit(1)?.Name);
+        Assert.Equal("RSTDISBL", high.GetBit(0)?.Name);
+        Assert.Equal("SELFPRGEN", extended.GetBit(0)?.Name);
+
+        Assert.Equal(3, profile.Lock!.Presets.Count);
+        Assert.DoesNotContain(profile.Lock.Presets, p => p.Level == LockProtectionLevel.PartialProtected);
+
+        var eightMhz = profile.FusePresets.Single(p => p.Name == "Внутренний генератор 8 МГц");
+        Assert.Equal(0xE2, eightMhz.Values["lfuse"]);
+        Assert.Equal(0xDF, eightMhz.Values["hfuse"]);
+        Assert.Equal(0xFF, eightMhz.Values["efuse"]);
     }
 
     [Fact]

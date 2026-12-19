@@ -183,6 +183,39 @@ public sealed class AvrdudeDryRunIntegrationTests
         Assert.Equal(0xFF, fuses.Values["lock"]);
     }
 
+    [Theory]
+    [InlineData("t2313a", 0x1E, 0x91, 0x0A)]
+    [InlineData("t4313", 0x1E, 0x92, 0x0D)]
+    public async Task DeviceService_ReadsAttiny2313FamilyDefaultsWithRealAvrdude(
+        string mcuId, int signature0, int signature1, int signature2)
+    {
+        var (exe, conf) = FindBundledAvrdude();
+        if (exe is null || conf is null)
+            return;
+
+        var mcu = McuDatabase.Default.GetRequired(mcuId);
+        var target = new AvrdudeTarget
+        {
+            ExecutablePath = exe,
+            ConfigPath = conf,
+            PartId = mcu.Id,
+            Programmer = "dryrun",
+            Timeout = TimeSpan.FromSeconds(30)
+        };
+        var service = new AvrdudeDeviceService(new AvrdudeRunner());
+
+        var signature = await service.ReadSignatureAsync(target);
+        var fuses = await service.ReadFusesAsync(target, mcu);
+
+        Assert.True(signature.Succeeded, signature.Error);
+        Assert.Equal(new byte[] { (byte)signature0, (byte)signature1, (byte)signature2 }, signature.Signature);
+        Assert.True(fuses.Succeeded, fuses.Error);
+        Assert.Equal(0x62, fuses.Values["lfuse"]);
+        Assert.Equal(0xDF, fuses.Values["hfuse"]);
+        Assert.Equal(0xFF, fuses.Values["efuse"]);
+        Assert.Equal(0xFF, fuses.Values["lock"]);
+    }
+
     [Fact]
     public async Task WrongFuseValue_FailsVerificationInRealAvrdude()
     {
