@@ -15,9 +15,9 @@ public sealed class McuProfileTests
     {
         var db = McuDatabase.Default;
 
-        Assert.Equal(10, db.Profiles.Count);
+        Assert.Equal(11, db.Profiles.Count);
         Assert.Equal(
-            ["m328p", "m328pb", "m2560", "m32u4", "m8", "m16", "m32", "t85", "t84", "t13a"],
+            ["m328p", "m328pb", "m2560", "m1284p", "m32u4", "m8", "m16", "m32", "t85", "t84", "t13a"],
             db.Profiles.Select(p => p.Id));
         Assert.NotNull(db.Find("M328P"));
         Assert.Null(db.Find("unknown"));
@@ -84,6 +84,30 @@ public sealed class McuProfileTests
         Assert.Equal(LockProtectionLevel.Reserved, lockProfile.GetLevel(0xFD));
         Assert.Equal("Полная защита", lockProfile.DescribeState(0xFC));
         Assert.Equal(0xFC, lockProfile.Presets.Single(p => p.Level == LockProtectionLevel.ReadProtected).Value);
+    }
+
+    [Fact]
+    public void Atmega1284P_HasExpectedMemorySignatureFusesAndPresets()
+    {
+        var profile = McuDatabase.Default.GetRequired("m1284p");
+
+        Assert.Equal("ATmega1284P", profile.DisplayName);
+        Assert.Equal(128 * 1024, profile.FlashSize);
+        Assert.Equal(4096, profile.EepromSize);
+        Assert.Equal("1E9705", profile.Signature);
+        Assert.Equal(["lfuse", "hfuse", "efuse"], profile.Fuses.Select(f => f.Key));
+        Assert.Equal(0x62, profile.Fuses.Single(f => f.Key == "lfuse").DefaultValue);
+        Assert.Equal(0x99, profile.Fuses.Single(f => f.Key == "hfuse").DefaultValue);
+        Assert.Equal(0xFF, profile.Fuses.Single(f => f.Key == "efuse").DefaultValue);
+        Assert.Equal(0xFF, profile.Lock!.DefaultValue);
+
+        var mightyCore = profile.FusePresets.Single(p => p.Name.StartsWith("MightyCore", StringComparison.Ordinal));
+        Assert.Equal(0xFF, mightyCore.Values["lfuse"]);
+        Assert.Equal(0xDE, mightyCore.Values["hfuse"]);
+        Assert.Equal(0xFD, mightyCore.Values["efuse"]);
+
+        Assert.Equal(6, profile.Lock.Presets.Count(p => p.Level == LockProtectionLevel.PartialProtected));
+        Assert.Equal(LockProtectionLevel.PartialProtected, profile.Lock.GetLevel(0xCF));
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 AVRLAB Programmer self-test: PASS (failures=0)
 AVRDUDE: 8.3
-Date: 2026-12-19T15:54:31.2713605+03:00
+Date: 2026-12-19T16:02:13.0299229+03:00
 
 [PASS] Частота ISP: «Авто» → 8 мкс, 125 кГц → 8 мкс, нестандартный период поддержан
        auto=True, 125=True, custom=True, labels=666.67 кГц/10, autoError=, 125Error=
@@ -30,6 +30,8 @@ Date: 2026-12-19T15:54:31.2713605+03:00
        cards=2, lfuse=0xE1, hfuse=0xD9, lockCard=0xFF
 [PASS] Смена МК на ATmega328PB: 3 fuse-байта, CFD в efuse, значение 0xF7
        cards=3, lfuse=0x62, hfuse=0xD9, efuse=0xF7, cfd=CFD
+[PASS] Смена МК на ATmega1284P: 3 fuse-байта, 0x62/0x99/0xFF, 128 КБ flash
+       signature=1E9705, flash=131072, eeprom=4096, lfuse=0x62, hfuse=0x99, efuse=0xFF
 [PASS] Возврат к ATmega328P: 3 fuse-байта, значения по умолчанию
        cards=3, lfuse=0x62, hfuse=0xD9, efuse=0xFF
 [PASS] Карточки fuse и lock выстроены подряд: Extended fuse → Lock bits
@@ -47,14 +49,14 @@ Date: 2026-12-19T15:54:31.2713605+03:00
 [PASS] Партия завершена, следующий запуск начнёт новую
        Партия завершена: 3 из 3. Следующий запуск начнёт новую партию с номера 0x0000000B.
 [PASS] Журнал и последние события обновляются
-       entries=62, recent=[15:54:30] Avrdude done.  Thank you.
-[15:54:30] Шаг 1 из 1: Запись flash — успешно.
-[15:54:30] Сгенерированная прошивка: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\generated\firmware_sn_00000009.hex
-[15:54:30] Автоматизация завершена успешно. Следующий номер: 0x0000000B.
+       entries=62, recent=[16:02:11] Avrdude done.  Thank you.
+[16:02:11] Шаг 1 из 1: Запись flash — успешно.
+[16:02:11] Сгенерированная прошивка: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-b6ec5c8422b2407e85c36d8008a683a4\work\generated\firmware_sn_00000009.hex
+[16:02:11] Автоматизация завершена успешно. Следующий номер: 0x0000000B.
 [PASS] Исходный HEX не изменён
        base bytes: 00 00 00 00
 [PASS] Сохранение профиля автоматизации в JSON (команда + диалог)
-       Success: Профиль автоматизации сохранён: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\profiles\job.json
+       Success: Профиль автоматизации сохранён: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-b6ec5c8422b2407e85c36d8008a683a4\work\profiles\job.json
 [PASS] Профиль содержит схему, версию, операции и серийные номера
        JSON содержит ожидаемые поля
 [PASS] Пути к HEX и папке сохраняются относительно профиля
@@ -62,9 +64,9 @@ Date: 2026-12-19T15:54:31.2713605+03:00
 [PASS] Отмена подтверждения не загружает профиль
        mcu=m8, flash='', serial=99
 [PASS] Загрузка профиля восстанавливает цель, файлы, fuse/lock и операции
-       Success: Профиль автоматизации загружен: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\profiles\job.json; mcu=m328p, flash=C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\firmware.hex, fuses=0xFF/0xDE/0xFD/0xFC
+       Success: Профиль автоматизации загружен: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-b6ec5c8422b2407e85c36d8008a683a4\work\profiles\job.json; mcu=m328p, flash=C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-b6ec5c8422b2407e85c36d8008a683a4\work\firmware.hex, fuses=0xFF/0xDE/0xFD/0xFC
 [PASS] Загрузка профиля восстанавливает серийные номера и сбрасывает прогресс партии
-       serial=5, done=0, steps=0, out=C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\generated
+       serial=5, done=0, steps=0, out=C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-b6ec5c8422b2407e85c36d8008a683a4\work\generated
 [PASS] После загрузки профиля выбран соответствующий пресет fuse
        Arduino Uno / Nano
 [PASS] Некорректный профиль отклоняется без изменения состояния
@@ -72,7 +74,7 @@ Date: 2026-12-19T15:54:31.2713605+03:00
 [PASS] Ошибка verify останавливает цикл и не увеличивает серийный номер
        Error: Автоматизация остановлена: AVRDUDE: Error: flash verification mismatch; serial before=5, after=5; steps=Запись flash:Succeeded,Проверка flash:Failed
 [PASS] Отсутствующий HEX отклоняется до запуска AVRDUDE
-       Error: Файл прошивки не найден: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\missing.hex
+       Error: Файл прошивки не найден: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-b6ec5c8422b2407e85c36d8008a683a4\work\missing.hex
 [PASS] Настройки: AVRDUDE и конфигурация найдены
        AVRDUDE 8.3 и avrdude.conf найдены.
 [PASS] Счётчики сессии

@@ -16,6 +16,7 @@ public static class BuiltInMcuProfiles
         CreateAtmega328P(),
         CreateAtmega328PB(),
         CreateAtmega2560(),
+        CreateAtmega1284P(),
         CreateAtmega32U4(),
         CreateAtmega8(),
         CreateAtmega16(),
@@ -329,6 +330,34 @@ public static class BuiltInMcuProfiles
             Preset("Arduino Mega 2560", "16 МГц кварц, BOD 2.7 В, загрузчик 8 КБ (boards.txt Arduino AVR Boards).",
                 ("lfuse", 0xFF), ("hfuse", 0xD8), ("efuse", 0xFD)),
             Preset("AVRDUDE по умолчанию", "Внутренний RC 8 МГц с делителем на 8, JTAG включён, максимальный загрузочный сектор.",
+                ("lfuse", 0x62), ("hfuse", 0x99), ("efuse", 0xFF))
+        ]
+    };
+
+    private static McuProfile CreateAtmega1284P() => new()
+    {
+        Id = "m1284p",
+        DisplayName = "ATmega1284P",
+        Family = "ATmega",
+        FlashSize = 128 * 1024,
+        EepromSize = 4096,
+        Signature = "1E9705",
+        Description = "AVR с 128 КБ flash, 4 КБ EEPROM, 16 КБ SRAM, двумя USART и JTAG. " +
+                      "44-выводный корпус; популярен в проектах MightyCore.",
+        Fuses =
+        [
+            StandardLowFuse(0x62),
+            MegaHighWithOcdJtag(0x99),
+            BodLowEfuse(0xFF)
+        ],
+        Lock = LockWithBootBits(),
+        FusePresets =
+        [
+            Preset("MightyCore 16 МГц, BOD 2.7 В", "16 МГц кварц, BOD 2.7 В, загрузочный сектор 1024 байта, " +
+                "BOOTRST включён (MightyCore/boards.txt).",
+                ("lfuse", 0xFF), ("hfuse", 0xDE), ("efuse", 0xFD)),
+            Preset("AVRDUDE по умолчанию", "Внутренний RC 8 МГц с делителем на 8 (1 МГц), JTAG включён, " +
+                "максимальный загрузочный сектор, BOD выключен.",
                 ("lfuse", 0x62), ("hfuse", 0x99), ("efuse", 0xFF))
         ]
     };

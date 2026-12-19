@@ -154,6 +154,36 @@ public sealed class AvrdudeDryRunIntegrationTests
     }
 
     [Fact]
+    public async Task DeviceService_ReadsAtmega1284PDefaultsWithRealAvrdude()
+    {
+        var (exe, conf) = FindBundledAvrdude();
+        if (exe is null || conf is null)
+            return;
+
+        var mcu = McuDatabase.Default.GetRequired("m1284p");
+        var target = new AvrdudeTarget
+        {
+            ExecutablePath = exe,
+            ConfigPath = conf,
+            PartId = mcu.Id,
+            Programmer = "dryrun",
+            Timeout = TimeSpan.FromSeconds(30)
+        };
+        var service = new AvrdudeDeviceService(new AvrdudeRunner());
+
+        var signature = await service.ReadSignatureAsync(target);
+        var fuses = await service.ReadFusesAsync(target, mcu);
+
+        Assert.True(signature.Succeeded, signature.Error);
+        Assert.Equal(new byte[] { 0x1E, 0x97, 0x05 }, signature.Signature);
+        Assert.True(fuses.Succeeded, fuses.Error);
+        Assert.Equal(0x62, fuses.Values["lfuse"]);
+        Assert.Equal(0x99, fuses.Values["hfuse"]);
+        Assert.Equal(0xFF, fuses.Values["efuse"]);
+        Assert.Equal(0xFF, fuses.Values["lock"]);
+    }
+
+    [Fact]
     public async Task WrongFuseValue_FailsVerificationInRealAvrdude()
     {
         var (exe, conf) = FindBundledAvrdude();

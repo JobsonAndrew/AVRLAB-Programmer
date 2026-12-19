@@ -188,6 +188,20 @@ public static class SelfTestService
                 $"cards={viewModel.Fuses.FuseCards.Count}, lfuse={state.LowTargetHex}, hfuse={state.HighTargetHex}, efuse={state.ExtTargetHex}, " +
                 $"cfd={pbExtCard?.Bits.FirstOrDefault(b => b.Bit == 3)?.Name}");
 
+            state.SelectedMcu = McuDatabase.Default.GetRequired("m1284p");
+            await WaitForBindingsAsync();
+            Check("Смена МК на ATmega1284P: 3 fuse-байта, 0x62/0x99/0xFF, 128 КБ flash",
+                viewModel.Fuses.FuseCards.Count == 3 &&
+                state.SelectedMcu.Id == "m1284p" &&
+                state.SelectedMcu.Signature == "1E9705" &&
+                state.SelectedMcu.FlashSize == 128 * 1024 &&
+                state.SelectedMcu.EepromSize == 4096 &&
+                state.LowTargetHex == "0x62" && state.HighTargetHex == "0x99" && state.ExtTargetHex == "0xFF" &&
+                state.LockTargetHex == "0xFF" &&
+                viewModel.Fuses.LockCard is not null,
+                $"signature={state.SelectedMcu.Signature}, flash={state.SelectedMcu.FlashSize}, eeprom={state.SelectedMcu.EepromSize}, " +
+                $"lfuse={state.LowTargetHex}, hfuse={state.HighTargetHex}, efuse={state.ExtTargetHex}");
+
             state.SelectedMcu = McuDatabase.Default.GetRequired("m328p");
             await WaitForBindingsAsync();
             Check("Возврат к ATmega328P: 3 fuse-байта, значения по умолчанию",
