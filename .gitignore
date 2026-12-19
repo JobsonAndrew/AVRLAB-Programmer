@@ -1,0 +1,12 @@
+# Build outputs
+bin/
+obj/
+publish/
+artifacts/
+.vs/
+*.user
+*.suo
+
+# Локальные временные файлы
+*.tmp
+*.log

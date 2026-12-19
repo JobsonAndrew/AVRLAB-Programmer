@@ -1,0 +1,243 @@
+<Window x:Class="AvrProgrammer.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:AvrProgrammer.App.ViewModels"
+        Title="AVRLAB Programmer"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1440"
+        Height="900"
+        MinWidth="1180"
+        MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        SourceInitialized="Window_SourceInitialized"
+        StateChanged="Window_StateChanged">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid Background="{DynamicResource WindowBackgroundBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ======================= Боковая панель ======================= -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Grid Margin="16,0,16,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Margin="4,22,0,26">
+                    <Border Width="42" Height="42" CornerRadius="13" Background="{DynamicResource LogoGradientBrush}">
+                        <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="AVRLAB Programmer" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="WPF  ·  AVRDUDE 8.3" Style="{StaticResource CaptionText}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <ListBox Grid.Row="1" Style="{StaticResource NavListBox}"
+                         ItemsSource="{Binding NavItems}"
+                         SelectedItem="{Binding SelectedNav, Mode=TwoWay}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                           Width="22" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Margin="8,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Grid.Row="2">
+                    <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,10"
+                            ToolTip="{Binding Settings.EngineStatusText}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{DynamicResource DangerBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Settings.EngineStatusOk}" Value="True">
+                                                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding Settings.EngineVersionText}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="8,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Settings.EngineStatusText}" Style="{StaticResource CaptionText}"
+                                       Margin="0,6,0,0" TextTrimming="CharacterEllipsis" MaxHeight="32"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource CaptionText}" Margin="2,0,0,0">
+                        <Run Text="{Binding Settings.AppFooterText, Mode=OneWay}"/><Run Text="  ·  GPL-2.0-or-later"/>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ======================= Рабочая область ======================= -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="44"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="34"/>
+            </Grid.RowDefinitions>
+
+            <!-- Заголовок окна -->
+            <Border Grid.Row="0" Background="{DynamicResource WindowBackgroundBrush}">
+                <Grid>
+                    <Grid Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <Button Style="{StaticResource CaptionButton}" Margin="2,0,8,0" FontSize="13"
+                                Focusable="True" Cursor="Hand"
+                                Content="{Binding ThemeGlyph}" ToolTip="{Binding ThemeToolTip}"
+                                Command="{Binding ToggleThemeCommand}"/>
+                        <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="Свернуть"
+                                Click="Minimize_Click"/>
+                        <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;"
+                                ToolTip="Развернуть" Click="MaximizeRestore_Click"/>
+                        <Button Style="{StaticResource CaptionCloseButton}" Content="&#xE8BB;" ToolTip="Закрыть"
+                                Click="Close_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Заголовок страницы -->
+            <Grid Grid.Row="1" Margin="24,6,24,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding PageTitle}" Style="{StaticResource PageTitleText}"/>
+                    <TextBlock Text="{Binding PageSubtitle}" Style="{StaticResource PageSubtitleText}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Панель цели -->
+            <Border Grid.Row="2" Style="{StaticResource CardSoft}" Margin="24,0,24,16" Padding="14,10">
+                <Grid IsEnabled="{Binding State.IsNotBusy}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="0.8*"/>
+                        <ColumnDefinition Width="0.8*"/>
+                        <ColumnDefinition Width="0.9*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="Микроконтроллер" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox ItemsSource="{Binding State.Mcus}" SelectedItem="{Binding State.SelectedMcu, Mode=TwoWay}"
+                                  ToolTip="Целевой микроконтроллер AVR"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                        <TextBlock Text="Программатор" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox ItemsSource="{Binding State.Programmers}"
+                                  SelectedItem="{Binding State.SelectedProgrammer, Mode=TwoWay}"
+                                  ToolTip="Программатор или загрузчик"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="10,0,0,0">
+                        <TextBlock Text="Порт" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding State.Port, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Tag="COM3" ToolTip="Например, COM3. Для USB-программаторов обычно не требуется."/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Margin="10,0,0,0">
+                        <TextBlock Text="Скорость" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox ItemsSource="{Binding State.BaudRates}" SelectedItem="{Binding State.SelectedBaud, Mode=TwoWay}"
+                                  ToolTip="Скорость UART для программаторов, подключённых через COM-порт"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Margin="10,0,0,0">
+                        <TextBlock Text="Частота ISP" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox ItemsSource="{Binding State.BitClockOptions}"
+                                  SelectedItem="{Binding State.SelectedBitClock, Mode=TwoWay}"
+                                  ToolTip="Частота тактовой ISP (SCK). Меньше частота — надёжнее соединение. «Авто»: для Atmel-ICE используется 125 кГц, для остальных программаторов — значение AVRDUDE по умолчанию. Таймаут flash/EEPROM рассчитывается автоматически по частоте и размеру памяти МК."/>
+                    </StackPanel>
+                    <Button Grid.Column="5" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom" Height="38" Margin="10,0,0,0"
+                            Command="{Binding Target.TestConnectionCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="Проверить связь" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Страница -->
+            <ContentControl x:Name="PageContent" Grid.Row="3" Content="{Binding CurrentPage}" Margin="24,0,24,0" Focusable="False"/>
+
+            <!-- Строка состояния -->
+            <Border Grid.Row="4" Background="{DynamicResource WindowBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+                <Grid Margin="24,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding State.Status.Kind}" Value="{x:Static vm:StatusKind.Info}">
+                                        <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding State.Status.Kind}" Value="{x:Static vm:StatusKind.Success}">
+                                        <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding State.Status.Kind}" Value="{x:Static vm:StatusKind.Warning}">
+                                        <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding State.Status.Kind}" Value="{x:Static vm:StatusKind.Error}">
+                                        <Setter Property="Fill" Value="{DynamicResource DangerBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding State.IsBusy}" Value="True">
+                                        <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Grid.Column="1" Text="{Binding StatusBarText}" Margin="10,0,16,0" FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusBarText}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Settings.EngineVersionText}" FontSize="11.5"
+                               Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

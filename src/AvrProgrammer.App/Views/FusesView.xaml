@@ -1,0 +1,298 @@
+<UserControl x:Class="AvrProgrammer.App.Views.FusesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:AvrProgrammer.Core.Models;assembly=AvrProgrammer.Core"
+             xmlns:controls="clr-namespace:AvrProgrammer.App.Controls"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <UserControl.Resources>
+        <!-- Карточка fuse/lock-байта. -->
+        <DataTemplate x:Key="FuseCardTemplate">
+            <Border Style="{StaticResource Card}" Width="410" Padding="18" Margin="0,0,14,14">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Badge}" Height="25" Padding="9,3" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding KeyBadge}" FontFamily="Cascadia Mono, Consolas" FontSize="10.5"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="{Binding Title}" Style="{StaticResource CardTitleText}"
+                                   Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource SmallText}" Margin="0,10,0,0"/>
+
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Целевое значение" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding TargetHex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="114" MaxLength="6" HorizontalContentAlignment="Center"
+                                     FontFamily="Cascadia Mono, Consolas" FontSize="15" FontWeight="SemiBold"
+                                     ToolTip="Две hex-цифры, например 0x62"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Прочитано из МК" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource CardSoft}" Width="114" Height="38" Padding="0">
+                                <TextBlock Text="{Binding ReadHex}" FontFamily="Cascadia Mono, Consolas" FontSize="15"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="{Binding ErrorText}" Foreground="{DynamicResource DangerTextBrush}" FontSize="11.5"
+                               TextWrapping="Wrap" Margin="0,6,0,0"
+                               Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
+
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14,0,8"/>
+
+                    <ItemsControl ItemsSource="{Binding Bits}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="22"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="24"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Bit}" Style="{StaticResource CaptionText}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="0,0,8,0" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontSize" Value="12.5"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsReserved}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                                        <Setter Property="FontStyle" Value="Italic"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Grid.Column="2" Text="{Binding RawValueText}" FontFamily="Cascadia Mono, Consolas"
+                                               FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <ToggleButton Grid.Column="3" Style="{StaticResource SwitchToggle}"
+                                                  IsChecked="{Binding IsProgrammed, Mode=TwoWay}"
+                                                  IsEnabled="{Binding CanToggle}" ToolTip="{Binding Description}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Style="{StaticResource CaptionText}" Margin="0,10,0,0">
+                        <Run Text="Значение по умолчанию: "/><Run Text="{Binding DefaultHex, Mode=OneWay}"
+                                                                  FontFamily="Cascadia Mono, Consolas"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- Пресет lock/boot lock: описание, байт и кнопка применения. -->
+        <DataTemplate x:Key="LockPresetTemplate">
+            <Button Style="{StaticResource SecondaryButton}" Height="Auto" MinHeight="48" Padding="12,10"
+                    Margin="0,0,0,8" HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch"
+                    Command="{Binding DataContext.ApplyLockPresetCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                    CommandParameter="{Binding}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Description}" FontSize="11" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"
+                                   LineHeight="15"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="{DynamicResource InputBrush}" CornerRadius="7"
+                            Padding="8,4" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding Hex}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    </Border>
+                </Grid>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,6,8">
+            <controls:StatusBanner DataContext="{Binding State.Status}" Margin="0,0,0,16"/>
+
+            <StackPanel IsEnabled="{Binding State.IsNotBusy}">
+                <!-- Заголовок и пресеты -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="Fuse- и lock-биты" Style="{StaticResource SectionTitleText}"/>
+                        <TextBlock Style="{StaticResource SmallText}" Margin="0,4,0,0"
+                                   Text="Переключатель включён — бит запрограммирован (0), выключен — не запрограммирован (1). Описание бита доступно во всплывающей подсказке. Кнопки записи/проверки выше относятся к fuse-битам; lock записывается отдельно в блоке «Защита памяти»."/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ComboBox Width="230" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
+                                  ToolTip="Готовые наборы fuse-битов"/>
+                        <Button Style="{StaticResource SoftButtonSmall}" Content="Применить" Margin="8,0,0,0"
+                                Command="{Binding ApplyPresetCommand}"/>
+                    </StackPanel>
+                </Grid>
+
+                <WrapPanel Margin="0,0,0,4">
+                    <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding ReadFusesCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="Прочитать из МК" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" MinWidth="182" Command="{Binding WriteFusesCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="Записать и проверить" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButton}" Content="Проверить" Margin="0,0,8,8" MinWidth="98"
+                            Command="{Binding VerifyFusesCommand}"/>
+                    <Button Style="{StaticResource GhostButton}" Content="Сбросить значения" Margin="0,0,8,8"
+                            Command="{Binding ResetTargetsCommand}"/>
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="2,0,0,12">
+                    <Run Text="Пресет: " Foreground="{DynamicResource TextMutedBrush}"/><Run Text="{Binding SelectedPreset.Name, Mode=OneWay}"
+                                                                                              FontWeight="SemiBold"
+                                                                                              Foreground="{DynamicResource TextSecondaryBrush}"/><Run Text=" — "
+                                                                                                                                                        Foreground="{DynamicResource TextMutedBrush}"/><Run Text="{Binding SelectedPreset.Description, Mode=OneWay}"
+                                                                                                                                                                                                                  Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </TextBlock>
+
+                <ItemsControl ItemsSource="{Binding DisplayCards}" ItemTemplate="{StaticResource FuseCardTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <!-- Lock -->
+                <Grid Margin="0,8,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="Защита памяти (lock)" Style="{StaticResource SectionTitleText}"/>
+                        <TextBlock Style="{StaticResource SmallText}" Margin="0,4,0,0"
+                                   Text="Полная защита закрывает чтение flash/EEPROM и изменение fuse-битов. Снять её можно только стиранием чипа. Lock всегда устанавливается последним и сразу проверяется."/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Style="{StaticResource Badge}" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding State.SelectedMcu.DisplayName}" FontSize="11.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}"/>
+                    </Border>
+                </Grid>
+
+                <Border Visibility="{Binding HasLock, Converter={StaticResource BoolToVis}}" Style="{StaticResource Card}" Margin="0,0,0,14" VerticalAlignment="Top">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,12,0">
+                                    <TextBlock Text="Режим защиты" Style="{StaticResource CardTitleText}"/>
+                                    <TextBlock Style="{StaticResource SmallText}" Margin="0,4,0,0"
+                                               Text="Выберите готовый режим или задайте байт вручную в карточке слева."/>
+                                </StackPanel>
+                                <Border Grid.Column="1" CornerRadius="7" Padding="10,4" VerticalAlignment="Top">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding LockCard.LockLevel}" Value="{x:Static models:LockProtectionLevel.Unlocked}">
+                                                    <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding LockCard.LockLevel}" Value="{x:Static models:LockProtectionLevel.WriteProtected}">
+                                                    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding LockCard.LockLevel}" Value="{x:Static models:LockProtectionLevel.ReadProtected}">
+                                                    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding LockCard.LockLevel}" Value="{x:Static models:LockProtectionLevel.Reserved}">
+                                                    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding LockCard.LockStateText}" FontSize="11.5" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding LockCard.LockLevel}" Value="{x:Static models:LockProtectionLevel.Unlocked}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding LockCard.LockLevel}" Value="{x:Static models:LockProtectionLevel.WriteProtected}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding LockCard.LockLevel}" Value="{x:Static models:LockProtectionLevel.ReadProtected}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding LockCard.LockLevel}" Value="{x:Static models:LockProtectionLevel.Reserved}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding LockPresets}"
+                                          ItemTemplate="{StaticResource LockPresetTemplate}" Margin="0,16,0,0"/>
+
+                            <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="10" Padding="12,10" Margin="0,2,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                               Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Top" Margin="0,1,9,0"/>
+                                    <TextBlock Style="{StaticResource SmallText}" HorizontalAlignment="Left"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               Text="Перед закрытием чипа убедитесь, что flash и fuse записаны правильно: после полной LB-защиты прочитать или перезаписать память без стирания уже не получится."/>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Visibility="{Binding HasBootLockPresets, Converter={StaticResource BoolToVis}}" Margin="0,14,0,0">
+                                <TextBlock Text="Защита загрузочного сектора (BLB0/BLB1)" Style="{StaticResource CardTitleText}"/>
+                                <TextBlock Style="{StaticResource SmallText}" Margin="0,4,0,0"
+                                           Text="BLB-биты ограничивают SPM-запись и LPM-чтение между загрузчиком и приложением внутри МК. Это не защита от внешнего программатора: LB-биты остаются равными 1. Снять BLB-защиту можно только стиранием чипа. Если нужна также защита от внешнего чтения/записи, сначала запишите BLB-пресет, затем установите LB-биты вручную и запишите lock ещё раз."/>
+                                <ItemsControl ItemsSource="{Binding BootLockPresets}"
+                                              ItemTemplate="{StaticResource LockPresetTemplate}" Margin="0,12,0,0"/>
+                            </StackPanel>
+
+                            <WrapPanel Margin="0,16,0,0">
+                                <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" MinWidth="168"
+                                        Command="{Binding WriteLockCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Записать lock" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource SecondaryButton}" Content="Проверить lock" Margin="0,0,0,8"
+                                        MinWidth="132" Command="{Binding VerifyLockCommand}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

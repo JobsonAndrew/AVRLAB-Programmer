@@ -1,0 +1,41 @@
+<Application x:Class="AvrProgrammer.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:AvrProgrammer.App.Converters"
+             xmlns:vm="clr-namespace:AvrProgrammer.App.ViewModels"
+             xmlns:views="clr-namespace:AvrProgrammer.App.Views">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Dark.xaml"/>
+                <ResourceDictionary Source="Themes/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Убирает светлый квадрат в месте пересечения полос прокрутки (угол ScrollViewer). -->
+            <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="Transparent"/>
+
+            <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+            <conv:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True"/>
+            <conv:InverseBoolConverter x:Key="InverseBool"/>
+
+            <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+                <views:DashboardView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:FlashViewModel}">
+                <views:FlashView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:FusesViewModel}">
+                <views:FusesView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AutomationViewModel}">
+                <views:AutomationView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:LogViewModel}">
+                <views:LogView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                <views:SettingsView/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

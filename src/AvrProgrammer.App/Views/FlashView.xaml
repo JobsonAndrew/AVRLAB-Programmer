@@ -1,0 +1,158 @@
+<UserControl x:Class="AvrProgrammer.App.Views.FlashView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:AvrProgrammer.App.ViewModels"
+             xmlns:controls="clr-namespace:AvrProgrammer.App.Controls"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,6,8">
+            <controls:StatusBanner DataContext="{Binding State.Status}" Margin="0,0,0,16"/>
+
+            <!-- FLASH -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource AccentSoftBrush}">
+                            <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                                       Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="13,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="Flash" Style="{StaticResource CardTitleText}"/>
+                            <TextBlock Text="Основная память программы. Формат файла — Intel HEX." Style="{StaticResource SmallText}"
+                                       Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Column="2" Style="{StaticResource Badge}" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding State.SelectedMcu.DisplayName}" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Text="Файл прошивки" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding State.FlashFile, Mode=OneWay}" Tag="Файл не выбран — нажмите «Обзор…»"
+                                 FontFamily="Cascadia Mono, Consolas" FontSize="11.5" IsReadOnly="True"
+                                 ToolTip="{Binding State.FlashFile}"/>
+                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Обзор…" Margin="8,0,0,0"
+                                MinWidth="100" Command="{Binding BrowseFlashCommand}"/>
+                    </Grid>
+                    <TextBlock Text="{Binding FlashFileSummary}" Margin="2,8,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource SmallText}">
+                                <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding FlashFileKind}" Value="{x:Static vm:FileInfoKind.Valid}">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding FlashFileKind}" Value="{x:Static vm:FileInfoKind.Error}">
+                                        <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <WrapPanel Margin="0,18,0,0">
+                        <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" MinWidth="176"
+                                Command="{Binding WriteVerifyFlashCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBlock Text="Прошить и проверить" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Прошить" Margin="0,0,8,8" MinWidth="98"
+                                Command="{Binding WriteFlashCommand}"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Проверить" Margin="0,0,8,8" MinWidth="98"
+                                Command="{Binding VerifyFlashCommand}"/>
+                        <Button Style="{StaticResource GhostButton}" Content="Читать flash…" Margin="0,0,8,8"
+                                Command="{Binding ReadFlashCommand}"/>
+                    </WrapPanel>
+
+                    <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="10" Padding="12,10" Margin="0,4,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                       Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Top" Margin="0,1,9,0"/>
+                            <TextBlock Style="{StaticResource SmallText}" MaxWidth="760" HorizontalAlignment="Left"
+                                       Text="Запись flash автоматически выполняет стирание чипа, включая EEPROM. Кнопка «Прошить» не проверяет результат; для контроля используйте «Прошить и проверить». Серийные номера подставляются только в автоматизации."/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- EEPROM -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource AccentSoftBrush}">
+                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                                       Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="13,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="EEPROM" Style="{StaticResource CardTitleText}"/>
+                            <TextBlock Text="Энергонезависимые данные. Формат файла — Intel HEX." Style="{StaticResource SmallText}"
+                                       Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Column="2" Style="{StaticResource Badge}" VerticalAlignment="Center">
+                            <TextBlock Text="Отдельная область" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Text="Файл EEPROM" Style="{StaticResource FieldLabel}" Margin="0,20,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding State.EepromFile, Mode=OneWay}" Tag="Файл не выбран — нажмите «Обзор…»"
+                                 FontFamily="Cascadia Mono, Consolas" FontSize="11.5" IsReadOnly="True"
+                                 ToolTip="{Binding State.EepromFile}"/>
+                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Обзор…" Margin="8,0,0,0"
+                                MinWidth="100" Command="{Binding BrowseEepromCommand}"/>
+                    </Grid>
+                    <TextBlock Text="{Binding EepromFileSummary}" Margin="2,8,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource SmallText}">
+                                <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EepromFileKind}" Value="{x:Static vm:FileInfoKind.Valid}">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding EepromFileKind}" Value="{x:Static vm:FileInfoKind.Error}">
+                                        <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <WrapPanel Margin="0,18,0,0">
+                        <Button Style="{StaticResource PrimaryButton}" Content="Записать и проверить" Margin="0,0,8,8"
+                                MinWidth="176" Command="{Binding WriteVerifyEepromCommand}"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Записать" Margin="0,0,8,8" MinWidth="98"
+                                Command="{Binding WriteEepromCommand}"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Проверить" Margin="0,0,8,8" MinWidth="98"
+                                Command="{Binding VerifyEepromCommand}"/>
+                        <Button Style="{StaticResource GhostButton}" Content="Читать EEPROM…" Margin="0,0,8,8"
+                                Command="{Binding ReadEepromCommand}"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

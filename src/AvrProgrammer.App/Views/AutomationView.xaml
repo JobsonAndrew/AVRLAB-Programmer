@@ -1,0 +1,407 @@
+<UserControl x:Class="AvrProgrammer.App.Views.AutomationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:AvrProgrammer.App.ViewModels"
+             xmlns:controls="clr-namespace:AvrProgrammer.App.Controls"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,6,8">
+            <controls:StatusBanner DataContext="{Binding State.Status}" Margin="0,0,0,16"/>
+
+            <!-- Профиль автоматизации -->
+            <Border Style="{StaticResource CardSoft}" Padding="14,10" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}">
+                        <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                   Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="11,0,12,0" VerticalAlignment="Center">
+                        <TextBlock Text="Профиль автоматизации" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{Binding ProfileDisplayText}" Style="{StaticResource CaptionText}"
+                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"
+                                   ToolTip="{Binding ProfileToolTip}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource SecondaryButton}" Height="36" Padding="14,0"
+                                Content="Загрузить профиль…" Command="{Binding LoadProfileCommand}"/>
+                        <Button Style="{StaticResource SoftButton}" Height="36" Padding="14,0" Margin="8,0,0,0"
+                                Content="Сохранить профиль…" Command="{Binding SaveProfileCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="340"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ================= Конфигурация ================= -->
+                <StackPanel Margin="0,0,16,0" IsEnabled="{Binding State.IsNotBusy}">
+
+                    <!-- Flash и EEPROM -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}">
+                                    <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Прошивка и EEPROM" Style="{StaticResource CardTitleText}"/>
+                                    <TextBlock Text="Файлы Intel HEX и состав операций" Style="{StaticResource SmallText}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock Text="Прошивка (flash)" Style="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding State.FlashFile, Mode=OneWay}" Tag="Файл не выбран — нажмите «Обзор…»"
+                                         IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                                         ToolTip="{Binding State.FlashFile}"/>
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Обзор…" MinWidth="96"
+                                        Margin="8,0,0,0" Command="{Binding BrowseFlashCommand}"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <CheckBox Content="Записать flash" IsChecked="{Binding State.WriteFlash, Mode=TwoWay}" Margin="0,0,20,0"/>
+                                <CheckBox Content="Проверить flash" IsChecked="{Binding State.VerifyFlash, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,18,0,16"/>
+
+                            <TextBlock Text="EEPROM" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding State.EepromFile, Mode=OneWay}" Tag="Файл не выбран — нажмите «Обзор…»"
+                                         IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                                         ToolTip="{Binding State.EepromFile}"/>
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Обзор…" MinWidth="96"
+                                        Margin="8,0,0,0" Command="{Binding BrowseEepromCommand}"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <CheckBox Content="Записать EEPROM" IsChecked="{Binding State.WriteEeprom, Mode=TwoWay}" Margin="0,0,20,0"/>
+                                <CheckBox Content="Проверить EEPROM" IsChecked="{Binding State.VerifyEeprom, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Серийные номера -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}">
+                                    <TextBlock Text="#" FontFamily="Segoe UI" FontSize="17" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="11,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Серийные номера" Style="{StaticResource CardTitleText}"/>
+                                    <TextBlock Text="Подстановка номера в HEX перед каждой прошивкой" Style="{StaticResource SmallText}"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox Grid.Column="2" Content="Включить" IsChecked="{Binding State.SerialEnabled, Mode=TwoWay}"
+                                          VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <StackPanel Margin="0,18,0,0" IsEnabled="{Binding State.SerialEnabled}">
+                                <WrapPanel>
+                                    <StackPanel Margin="0,0,14,12">
+                                        <TextBlock Text="Адрес во flash" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Text="{Binding State.SerialAddress, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                 Width="132" Tag="0x0100" FontFamily="Cascadia Mono, Consolas" FontSize="12.5"
+                                                 ToolTip="Байтовый адрес во flash: 0x0100 или 256"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,14,12">
+                                        <TextBlock Text="Длина, байт" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox Width="78" ItemsSource="{Binding State.SerialLengthOptions}"
+                                                  SelectedItem="{Binding State.SerialLength, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,14,12">
+                                        <TextBlock Text="Порядок байтов" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox Width="178" ItemsSource="{Binding State.SerialOrderOptions}"
+                                                  SelectedIndex="{Binding State.SerialOrderIndex, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                </WrapPanel>
+
+                                <WrapPanel>
+                                    <StackPanel Margin="0,0,14,12">
+                                        <TextBlock Text="Начальный номер" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Text="{Binding State.SerialStart, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                 Width="132" Tag="1" FontFamily="Cascadia Mono, Consolas" FontSize="12.5"
+                                                 ToolTip="Начальный номер партии: 1 или 0x00000001"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,14,12">
+                                        <TextBlock Text="Шаг" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Text="{Binding State.SerialStep, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                 Width="112" Tag="1" FontFamily="Cascadia Mono, Consolas" FontSize="12.5"
+                                                 ToolTip="Шаг приращения: 1, 2 или hex"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,14,12">
+                                        <TextBlock Text="Устройств в партии" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Text="{Binding State.SerialCount, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                 Width="112" FontFamily="Cascadia Mono, Consolas" FontSize="12.5"
+                                                 PreviewTextInput="NumericTextBox_PreviewTextInput"
+                                                 DataObject.Pasting="NumericTextBox_Pasting"
+                                                 LostFocus="NumericTextBox_LostFocus"/>
+                                    </StackPanel>
+                                </WrapPanel>
+
+                                <TextBlock Text="Папка для сгенерированных HEX" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding State.SerialOutputDirectory, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                             FontSize="11.5" ToolTip="{Binding State.SerialOutputDirectory}"/>
+                                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Обзор…" MinWidth="96"
+                                            Margin="8,0,0,0" Command="{Binding BrowseOutputDirectoryCommand}"/>
+                                </Grid>
+
+                                <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,16,0,0"
+                                        Visibility="{Binding State.SerialEnabled, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding SerialProgressText}" Style="{StaticResource SmallText}"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="{Binding SerialPreviewText}" FontFamily="Cascadia Mono, Consolas"
+                                                   FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0"
+                                                   TextWrapping="Wrap"/>
+                                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,8,0,0">
+                                            <Run Text="Максимум для выбранной длины: "/><Run Text="{Binding State.SerialMaxValueText, Mode=OneWay}"
+                                                                                                  FontFamily="Cascadia Mono, Consolas"/><Run Text=". Номер увеличивается только после успешной прошивки и проверки."/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Style="{StaticResource SecondaryButtonSmall}" Content="Сбросить прогресс"
+                                            Command="{Binding ResetSerialProgressCommand}" Margin="0,0,8,8"/>
+                                </WrapPanel>
+
+                                <TextBlock Style="{StaticResource SmallText}" Margin="0,2,0,0"
+                                           Text="Файл с номером сохраняется как &lt;имя_прошивки&gt;_sn_&lt;номер&gt;.hex и используется для записи и проверки flash. Исходный HEX не изменяется."/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Fuse и lock -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}">
+                                    <TextBlock Text="&#xE83D;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="11,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Fuse-биты и защита" Style="{StaticResource CardTitleText}"/>
+                                    <TextBlock Text="Целевые значения задаются на странице «Фьюзы и защита»" Style="{StaticResource SmallText}"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Button Grid.Column="2" Style="{StaticResource GhostButtonSmall}" Content="Открыть фьюзы"
+                                        Command="{Binding OpenFusesCommand}" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                <TextBlock Text="Fuse" Style="{StaticResource FieldLabel}" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding FuseSummaryText}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="520"
+                                           HorizontalAlignment="Left"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock Text="Lock" Style="{StaticResource FieldLabel}" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding LockSummaryText}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="520"
+                                           HorizontalAlignment="Left"/>
+                            </StackPanel>
+
+                            <WrapPanel Margin="0,14,0,0">
+                                <CheckBox Content="Записать fuse-биты" IsChecked="{Binding State.WriteFuses, Mode=TwoWay}"
+                                          Margin="0,0,20,8"/>
+                                <CheckBox Content="Проверить fuse-биты" IsChecked="{Binding State.VerifyFuses, Mode=TwoWay}"
+                                          Margin="0,0,20,8"/>
+                                <CheckBox Content="Записать защиту (lock + проверка)" IsChecked="{Binding State.WriteLock, Mode=TwoWay}"
+                                          Margin="0,0,0,8"/>
+                            </WrapPanel>
+
+                            <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="10" Padding="12,10" Margin="0,4,0,0"
+                                    Visibility="{Binding State.WriteLock, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                               Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Top" Margin="0,1,9,0"/>
+                                    <TextBlock Style="{StaticResource SmallText}" MaxWidth="560" HorizontalAlignment="Left"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               Text="Lock будет записан последним и сразу проверен. LB-биты ограничивают внешнее чтение/запись памяти, BLB-биты — SPM/LPM-доступ между загрузчиком и приложением. Снять защиту можно только стиранием чипа."/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource CaptionText}" Margin="0,12,0,0"
+                                       Text="Порядок шагов фиксирован: flash → проверка flash → EEPROM → fuse-биты → lock. При ошибке любого шага выполнение останавливается, а серийный номер не увеличивается."/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ================= Запуск и ход выполнения ================= -->
+                <Border Grid.Column="1" Style="{StaticResource Card}" VerticalAlignment="Top" Padding="20">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Выполнение" Style="{StaticResource CardTitleText}"/>
+                                <TextBlock Text="{Binding ProgressText}" Style="{StaticResource SmallText}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource Badge}" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding State.SelectedMcu.DisplayName}" FontSize="11.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentBrush}"/>
+                            </Border>
+                        </Grid>
+
+                        <Button Style="{StaticResource PrimaryButton}" Height="46" Margin="0,18,0,0"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Command="{Binding RunCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBlock Text="Запустить автоматизацию" Margin="9,0,0,0" FontSize="13.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource DangerButton}" Height="40" Margin="0,10,0,0"
+                                HorizontalAlignment="Stretch" Content="Отменить выполнение"
+                                Command="{Binding CancelCommand}"
+                                Visibility="{Binding IsRunActive, Converter={StaticResource BoolToVis}}"/>
+
+                        <ProgressBar Margin="0,20,0,0" Minimum="0" Maximum="100" Value="{Binding ProgressValue, Mode=OneWay}"
+                                     Visibility="{Binding HasSteps, Converter={StaticResource BoolToVis}}"/>
+
+                        <Border Margin="0,20,0,0" Visibility="{Binding HasSteps, Converter={StaticResource InvBoolToVis}}"
+                                Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="14,20">
+                            <StackPanel>
+                                <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="20"
+                                           Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Здесь появится пошаговый ход выполнения." Style="{StaticResource SmallText}"
+                                           TextAlignment="Center" Margin="0,10,0,0"/>
+                                <TextBlock Text="Проверьте операции слева и нажмите «Запустить автоматизацию»." Style="{StaticResource CaptionText}"
+                                           TextAlignment="Center" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Steps}" Margin="0,18,0,0"
+                                      Visibility="{Binding HasSteps, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="28" Height="28" CornerRadius="14" VerticalAlignment="Top">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Running}">
+                                                            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Succeeded}">
+                                                            <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Failed}">
+                                                            <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Cancelled}">
+                                                            <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding Number}" FontSize="11.5" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Running}">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Succeeded}">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Failed}">
+                                                                <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Cancelled}">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" Margin="10,0,8,0">
+                                            <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding DetailText}" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Running}">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Succeeded}">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Failed}">
+                                                                <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:AutomationStepState.Cancelled}">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding DurationText}" FontSize="10.5"
+                                                   Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

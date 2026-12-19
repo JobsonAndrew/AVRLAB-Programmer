@@ -1,0 +1,81 @@
+AVRLAB Programmer self-test: PASS (failures=0)
+AVRDUDE: 8.3
+Date: 2026-12-19T15:54:31.2713605+03:00
+
+[PASS] Частота ISP: «Авто» → 8 мкс, 125 кГц → 8 мкс, нестандартный период поддержан
+       auto=True, 125=True, custom=True, labels=666.67 кГц/10, autoError=, 125Error=
+[PASS] Таймаут: flash на 125 кГц — 37 с, fuse — базовые 30 с
+       flash=37 с, fuse=30 с, base=30 с
+[PASS] Проверка связи (dryrun): signature совпадает
+       Success: Связь установлена: ATmega328P, signature 1E 95 0F.
+[PASS] Чтение fuse/lock из МК (dryrun)
+       Success: Прочитано из МК: lfuse=0x62, hfuse=0xD9, efuse=0xFF, lock=0xFF.; lfuse=0x62, lock=0xFF
+[PASS] Пресет Arduino Uno применяется к State и карточкам
+       state: 0xFF/0xDE/0xFD; cards: 0xFF/0xDE/0xFD
+[PASS] Hex-поле карточки обновляет State
+       card=0xE2, state=0xE2
+[PASS] Некорректный hex отклоняется без порчи целевого значения
+       error=Введите ровно две hex-цифры, например 0x62., target=0xE2
+[PASS] Некорректный hex блокирует операции с fuse до исправления
+       Low fuse: в поле осталось некорректное значение. Исправьте его на странице «Фьюзы и защита».
+[PASS] Переключатель fuse-бита меняет байт (инверсная логика)
+       target=0x62, raw7=0
+[PASS] Пресет lock «Полная защита» обновляет карточку
+       target=0xFC, level=ReadProtected
+[PASS] Пресет Boot lock «запрет чтения и записи»: 0xCF и частичная защита
+       preset=0xCF, target=0xCF, level=PartialProtected, state=Boot: запрет чтения и записи
+[PASS] Сброс fuse/lock к значениям по умолчанию
+       0x62/0xD9/0xFF/0xFF
+[PASS] Смена МК на ATmega8: 2 fuse-байта, значения по умолчанию
+       cards=2, lfuse=0xE1, hfuse=0xD9, lockCard=0xFF
+[PASS] Смена МК на ATmega328PB: 3 fuse-байта, CFD в efuse, значение 0xF7
+       cards=3, lfuse=0x62, hfuse=0xD9, efuse=0xF7, cfd=CFD
+[PASS] Возврат к ATmega328P: 3 fuse-байта, значения по умолчанию
+       cards=3, lfuse=0x62, hfuse=0xD9, efuse=0xFF
+[PASS] Карточки fuse и lock выстроены подряд: Extended fuse → Lock bits
+       lfuse, hfuse, efuse, lock
+[PASS] FlashView валидирует HEX и показывает ошибки
+       invalid=256 байт  ·  0x0000–0x00FF
+[PASS] Старт партии: текущий номер 5, выполнено 0
+       serial=5, done=0
+[PASS] Автоматизация #1: запись flash, серийник 00000005
+       Success: Автоматизация завершена успешно. Следующий номер: 0x00000007.; steps=Запись flash:Succeeded; bytes=05 00 00 00; next=7
+[PASS] Автоматизация #2: запись flash, серийник 00000007
+       Success: Автоматизация завершена успешно. Следующий номер: 0x00000009.; steps=Запись flash:Succeeded; bytes=07 00 00 00; next=9
+[PASS] Автоматизация #3: запись flash, серийник 00000009
+       Success: Автоматизация завершена успешно. Следующий номер: 0x0000000B.; steps=Запись flash:Succeeded; bytes=09 00 00 00; next=11
+[PASS] Партия завершена, следующий запуск начнёт новую
+       Партия завершена: 3 из 3. Следующий запуск начнёт новую партию с номера 0x0000000B.
+[PASS] Журнал и последние события обновляются
+       entries=62, recent=[15:54:30] Avrdude done.  Thank you.
+[15:54:30] Шаг 1 из 1: Запись flash — успешно.
+[15:54:30] Сгенерированная прошивка: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\generated\firmware_sn_00000009.hex
+[15:54:30] Автоматизация завершена успешно. Следующий номер: 0x0000000B.
+[PASS] Исходный HEX не изменён
+       base bytes: 00 00 00 00
+[PASS] Сохранение профиля автоматизации в JSON (команда + диалог)
+       Success: Профиль автоматизации сохранён: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\profiles\job.json
+[PASS] Профиль содержит схему, версию, операции и серийные номера
+       JSON содержит ожидаемые поля
+[PASS] Пути к HEX и папке сохраняются относительно профиля
+       flash=..\firmware.hex, eeprom=..\eeprom.hex, out=..\generated
+[PASS] Отмена подтверждения не загружает профиль
+       mcu=m8, flash='', serial=99
+[PASS] Загрузка профиля восстанавливает цель, файлы, fuse/lock и операции
+       Success: Профиль автоматизации загружен: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\profiles\job.json; mcu=m328p, flash=C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\firmware.hex, fuses=0xFF/0xDE/0xFD/0xFC
+[PASS] Загрузка профиля восстанавливает серийные номера и сбрасывает прогресс партии
+       serial=5, done=0, steps=0, out=C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\generated
+[PASS] После загрузки профиля выбран соответствующий пресет fuse
+       Arduino Uno / Nano
+[PASS] Некорректный профиль отклоняется без изменения состояния
+       Error: Не удалось загрузить профиль автоматизации: В профиле не указан микроконтроллер (target.mcuId).
+[PASS] Ошибка verify останавливает цикл и не увеличивает серийный номер
+       Error: Автоматизация остановлена: AVRDUDE: Error: flash verification mismatch; serial before=5, after=5; steps=Запись flash:Succeeded,Проверка flash:Failed
+[PASS] Отсутствующий HEX отклоняется до запуска AVRDUDE
+       Error: Файл прошивки не найден: C:\Users\korne\AppData\Local\Temp\avrlab-selftest-final-11c23bac91a04d5681aac877a18131ef\work\missing.hex
+[PASS] Настройки: AVRDUDE и конфигурация найдены
+       AVRDUDE 8.3 и avrdude.conf найдены.
+[PASS] Счётчики сессии
+       programmed=3, failures=1
+[PASS] Очистка журнала
+       entries=0

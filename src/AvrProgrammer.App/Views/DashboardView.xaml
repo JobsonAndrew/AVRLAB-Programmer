@@ -1,0 +1,296 @@
+<UserControl x:Class="AvrProgrammer.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,6,8">
+            <!-- Hero -->
+            <Border Style="{StaticResource HeroCard}" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Margin="0,0,24,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource Badge}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE950;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                               Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding State.SelectedMcu.Family}" Margin="7,0,0,0" FontSize="11.5"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="выбранная цель" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding State.SelectedMcu.DisplayName}" Style="{StaticResource HeroTitleText}"
+                                   Margin="0,14,0,6"/>
+                        <TextBlock Text="{Binding State.SelectedMcu.Description}" Style="{StaticResource BodyText}"
+                                   MaxWidth="640" HorizontalAlignment="Left"/>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                            <Border Style="{StaticResource CardSoft}" Padding="12,8" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Flash" Style="{StaticResource CaptionText}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding FlashSizeText}" Margin="8,0,0,0" FontSize="12.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardSoft}" Padding="12,8" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="EEPROM" Style="{StaticResource CaptionText}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding EepromSizeText}" Margin="8,0,0,0" FontSize="12.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardSoft}" Padding="12,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Signature" Style="{StaticResource CaptionText}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding SignatureText}" Margin="8,0,0,0" FontFamily="Cascadia Mono, Consolas"
+                                               FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                            <Button Style="{StaticResource PrimaryButton}" Height="40" Padding="18,0"
+                                    Command="{Binding NavigateCommand}" CommandParameter="automation">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Автоматизация" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource SecondaryButton}" Height="40" Padding="18,0" Margin="10,0,0,0"
+                                    Command="{Binding NavigateCommand}" CommandParameter="flash">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Прошивка" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Статус -->
+                    <Border Grid.Column="1" Width="292" Background="{DynamicResource SurfaceAltBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="16"
+                            VerticalAlignment="Stretch">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="34" Height="34" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}">
+                                    <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Статус" Style="{StaticResource CaptionText}" Margin="11,0,0,0"
+                                           VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding HeroTitle}" FontSize="16" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                            <TextBlock Text="{Binding HeroSubtitle}" Style="{StaticResource SmallText}" Margin="0,7,0,0"/>
+                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14,0,12"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding State.SelectedProgrammer.DisplayName}" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="  ·  " Style="{StaticResource CaptionText}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding State.SelectedMcu.Id}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                                           Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="320"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Левая колонка -->
+                <StackPanel Margin="0,0,16,0">
+                    <!-- Пайплайн -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Пайплайн автоматизации" Style="{StaticResource CardTitleText}"/>
+                                    <TextBlock Text="Что произойдёт при нажатии «Запустить»" Style="{StaticResource SmallText}" Margin="0,3,0,0"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Style="{StaticResource GhostButtonSmall}" Content="Настроить"
+                                        Command="{Binding NavigateCommand}" CommandParameter="automation" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding PipelineStages}" Margin="0,16,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,8,0" Padding="11" CornerRadius="12" BorderThickness="1">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                                    <Setter Property="Opacity" Value="0.55"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                            <Setter Property="Opacity" Value="1"/>
+                                                            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel>
+                                                <Border Width="23" Height="23" CornerRadius="12" HorizontalAlignment="Left">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{DynamicResource BorderStrongBrush}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding Number}" Foreground="White" FontWeight="SemiBold" FontSize="11"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,8,0,2"/>
+                                                <TextBlock Text="{Binding Hint}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Последние события -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Последние события" Style="{StaticResource CardTitleText}"/>
+                                <Button Grid.Column="1" Style="{StaticResource GhostButtonSmall}" Content="Весь журнал"
+                                        Command="{Binding NavigateCommand}" CommandParameter="log"/>
+                            </Grid>
+
+                            <Border Margin="0,14,0,0" Background="{DynamicResource LogBackgroundBrush}" CornerRadius="11" Padding="14,12"
+                                    Visibility="{Binding HasRecentLog, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding RecentLogText}" FontFamily="Cascadia Mono, Consolas, Courier New"
+                                           FontSize="11.5" Foreground="{DynamicResource LogForegroundBrush}" TextWrapping="Wrap"
+                                           LineHeight="19"/>
+                            </Border>
+                            <TextBlock Text="Событий пока нет. Выполните проверку связи или запустите автоматизацию."
+                                       Style="{StaticResource SmallText}" Margin="0,14,0,0"
+                                       Visibility="{Binding HasRecentLog, Converter={StaticResource InvBoolToVis}}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Правая колонка -->
+                <StackPanel Grid.Column="1">
+                    <!-- Серийный номер -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}">
+                                    <TextBlock Text="#" FontFamily="Segoe UI" FontSize="16" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Серийные номера" Style="{StaticResource CardTitleText}" Margin="10,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Visibility="{Binding State.SerialEnabled, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Следующий номер" Style="{StaticResource CaptionText}" Margin="0,16,0,0"/>
+                                <TextBlock Text="{Binding Automation.SerialNextNumberText}" FontFamily="Cascadia Mono, Consolas"
+                                           FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                           Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding Automation.SerialProgressText}" Style="{StaticResource SmallText}"
+                                           Margin="0,8,0,0"/>
+                                <TextBlock Text="{Binding Automation.SerialPreviewText}" FontFamily="Cascadia Mono, Consolas"
+                                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0"
+                                           TextWrapping="Wrap"/>
+                                <Button Style="{StaticResource SecondaryButtonSmall}" Content="Открыть автоматизацию"
+                                        Command="{Binding NavigateCommand}" CommandParameter="automation" HorizontalAlignment="Left"
+                                        Margin="0,14,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Visibility="{Binding State.SerialEnabled, Converter={StaticResource InvBoolToVis}}">
+                                <TextBlock Text="Автоподстановка серийного номера выключена." Style="{StaticResource SmallText}"
+                                           Margin="0,14,0,8"/>
+                                <Button Style="{StaticResource SoftButtonSmall}" Content="Настроить"
+                                        Command="{Binding NavigateCommand}" CommandParameter="automation" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Сессия -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="Сессия" Style="{StaticResource CardTitleText}"/>
+                            <UniformGrid Columns="2" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding State.SessionDevicesProgrammed}" FontSize="28" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="устройств запрограммировано" Style="{StaticResource CaptionText}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding State.SessionFailures}" FontSize="28" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding State.SessionFailures}" Value="0">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="ошибок автоматизации" Style="{StaticResource CaptionText}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </UniformGrid>
+                            <TextBlock Text="Счётчики сбрасываются при перезапуске приложения." Style="{StaticResource CaptionText}"
+                                       Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Безопасность -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource WarningSoftBrush}">
+                                    <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                               Foreground="{DynamicResource WarningTextBrush}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Порядок и безопасность" Style="{StaticResource CardTitleText}" Margin="10,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource SmallText}" Margin="0,13,0,0"
+                                       Text="Сначала записывается flash и проверяется его содержимое, затем EEPROM и fuse-биты. Lock устанавливается последним и сразу проверяется. После полной защиты чтение памяти и изменение fuse-битов становятся недоступны — снять защиту можно только стиранием чипа."/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

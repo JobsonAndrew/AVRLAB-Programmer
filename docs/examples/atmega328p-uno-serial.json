@@ -1,0 +1,39 @@
+{
+  "schema": "avrlabprogrammer.automation",
+  "version": 1,
+  "name": "atmega328p-uno-serial",
+  "savedAtUtc": "2026-12-19T00:00:00+00:00",
+  "target": {
+    "mcuId": "m328p",
+    "programmerId": "usbasp",
+    "port": "COM3",
+    "baud": "115200"
+  },
+  "flashFile": "firmware.hex",
+  "eepromFile": "eeprom.hex",
+  "fuses": {
+    "lfuse": "0xFF",
+    "hfuse": "0xDE",
+    "efuse": "0xFD"
+  },
+  "lockHex": "0xFC",
+  "operations": {
+    "writeFlash": true,
+    "verifyFlash": true,
+    "writeEeprom": false,
+    "verifyEeprom": false,
+    "writeFuses": true,
+    "verifyFuses": true,
+    "writeLock": true
+  },
+  "serial": {
+    "enabled": true,
+    "address": "0x20",
+    "length": 4,
+    "order": "LittleEndian",
+    "start": "1",
+    "step": "1",
+    "count": 10,
+    "outputDirectory": "serial-hex"
+  }
+}
